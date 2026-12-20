@@ -81,7 +81,7 @@ function render(){
  const w=original.width,h=original.height,sw=source.videoWidth||source.width,sh=source.videoHeight||source.height
  const k=Math.max(w/sw,h/sh)
  ctx.save()
- if(source===video){ctx.translate(w,0);ctx.scale(-1,1)}
+ if(source===video&&mirrorVideo){ctx.translate(w,0);ctx.scale(-1,1)}
  ctx.drawImage(source,(w-sw*k)/2,(h-sh*k)/2,sw*k,sh*k)
  ctx.restore()
  sc.drawImage(original,0,0,small.width,small.height)
@@ -110,6 +110,7 @@ $('#expand').onclick=async()=>{
 }
 document.onkeydown=e=>{if(e.key==='Escape')view.classList.remove('large')}
 const start=$('#start'),error=$('#error'),file=$('#file')
+let mirrorVideo=false
 function stop(){
  cancelAnimationFrame(frame)
  stream?.getTracks().forEach(t=>t.stop())
@@ -123,7 +124,8 @@ start.onclick=async()=>{
  if(!navigator.mediaDevices?.getUserMedia)return fail('Camera necesita HTTPS sau localhost si un browser compatibil.')
  start.disabled=$('#upload').disabled=true
  try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}},audio:false})
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})
+  mirrorVideo=stream.getVideoTracks()[0].getSettings().facingMode==='user'
   video.srcObject=stream
   await video.play()
   stream.getVideoTracks()[0].onended=stop
